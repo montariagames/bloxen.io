@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bloxen.io | Montaria Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- ============ TITLE SCREEN ============ -->
+  <div id="menu" class="screen">
+    <div class="settings">
+      <button id="settingsBtn" class="gear" title="Settings">⚙️</button>
+      <ul id="settingsMenu" class="dropdown hidden">
+        <li data-modal="news">📰 <span data-i18n="news">News</span></li>
+        <li data-modal="languages">🌐 <span data-i18n="languages">Languages</span></li>
+        <li data-modal="privacy">🔒 <span data-i18n="privacy">Privacy Policy</span></li>
+        <li data-modal="contacts">✉️ <span data-i18n="contacts">Contacts</span></li>
+        <li data-modal="socials">🔗 <span data-i18n="socials">Socials</span></li>
+        <li data-modal="about">ℹ️ <span data-i18n="about">About Us</span></li>
+      </ul>
+    </div>
+
+    <div class="menu-card">
+      <h1 class="logo">BLOXEN<span>.io</span></h1>
+      <p class="studio">by Montaria Games</p>
+      <p class="choose" data-i18n="choose">Choose a game mode</p>
+      <div id="modes" class="modes"></div>
+      <div class="row">
+        <button id="playBtn" class="btn big">▶ <span data-i18n="play">Play</span></button>
+        <button id="skinsBtn" class="btn">🧍 <span data-i18n="skins">Skins</span></button>
+      </div>
+      <div class="coins">🪙 <b id="coinCount">0</b> BloxenCoin</div>
+    </div>
+    <footer>© 2026 Montaria Games • Bloxen.io</footer>
+  </div>
+
+  <!-- ============ SKIN SHOP ============ -->
+  <div id="shop" class="screen hidden">
+    <div class="panel wide">
+      <header>
+        <h2>🧍 <span data-i18n="skins">Skins</span></h2>
+        <div class="coins">🪙 <b id="shopCoins">0</b></div>
+        <button class="close" id="shopClose">✕</button>
+      </header>
+      <div class="shop-body">
+        <div id="skinGrid" class="skin-grid"></div>
+        <div class="preview">
+          <canvas id="skinPreview" width="320" height="400"></canvas>
+          <h3 id="skinName"></h3>
+          <p id="skinDesc"></p>
+          <button id="skinAction" class="btn big"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS MODAL ============ -->
+  <div id="modal" class="screen hidden">
+    <div class="panel">
+      <header><h2 id="modalTitle"></h2><button class="close" id="modalClose">✕</button></header>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div id="crosshair"></div>
+    <div id="info"></div>
+    <div id="coinsHud">🪙 <span id="hudCoins">0</span></div>
+    <div id="hearts"></div>
+    <div id="hotbar"></div>
+    <div id="toast"></div>
+    <div id="hurt"></div>
+  </div>
+
+  <!-- ============ PAUSE / END ============ -->
+  <div id="pause" class="screen hidden">
+    <div class="panel">
+      <header><h2>⏸ Paused</h2></header>
+      <p class="help">
+        <b>WASD</b> move • <b>Space</b> jump (double-tap = fly in Creative) • <b>Shift</b> sprint<br>
+        <b>C</b> fly down • <b>Left click</b> break / attack • <b>Right click</b> place<br>
+        <b>1-9 / wheel</b> hotbar • <b>V</b> third person (see your skin) • <b>Esc</b> pause
+      </p>
+      <div class="row">
+        <button id="resumeBtn" class="btn big" data-i18n="resume">Resume</button>
+        <button id="quitBtn" class="btn" data-i18n="quit">Quit to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="end" class="screen hidden">
+    <div class="panel">
+      <h2 id="endTitle"></h2>
+      <p id="endMsg" class="help"></p>
+      <p class="coins">🪙 <b id="endCoins"></b></p>
+      <button id="endBtn" class="btn big" data-i18n="back">Back to Menu</button>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
