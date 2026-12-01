@@ -12,24 +12,22 @@ html, body {
 
 /* ---------- Title ---------- */
 #menu { background: radial-gradient(ellipse at center, rgba(8,14,40,.3), rgba(8,14,40,.78)); overflow-y: auto; align-items: flex-start; }
-.menu-card { text-align: center; max-width: 920px; width: 94%; margin: auto; padding: 70px 0 50px; }
+.menu-card { text-align: center; max-width: 1000px; width: 94%; margin: auto; padding: 70px 0 50px; }
 .logo-wrap { line-height: 0; }
-.logo-svg {
-  width: min(540px, 90vw); height: auto; display: inline-block;
-  filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); animation: floaty 4s ease-in-out infinite;
-}
+.logo-svg { width: min(540px, 90vw); height: auto; display: inline-block; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); animation: floaty 4s ease-in-out infinite; }
 @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 .studio { margin: 10px 0 6px; letter-spacing: 4px; text-transform: uppercase; color: #bcd; font-weight: 700; }
 .choose { opacity: .8; margin-bottom: 10px; }
-.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin: 8px 0 20px; }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 8px 0 20px; }
 .mode {
   background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.18); color: #fff; border-radius: 12px;
-  padding: 12px 8px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; align-items: center;
+  padding: 8px 8px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; align-items: center;
   backdrop-filter: blur(6px); transition: transform .12s, background .12s, border-color .12s; font-family: inherit;
 }
 .mode:hover { transform: translateY(-3px); background: rgba(255,255,255,.16); }
-.mode .ico { font-size: 30px; }
-.mode b { font-size: 19px; }
+.mode .art { width: 100%; border-radius: 8px; overflow: hidden; line-height: 0; border: 2px solid rgba(0,0,0,.35); }
+.mode .art svg { width: 100%; height: auto; display: block; }
+.mode b { font-size: 19px; margin-top: 4px; }
 .mode small { font-size: 13px; opacity: .75; line-height: 1.15; }
 .mode.sel { border-color: #6bff6b; background: rgba(107,255,107,.18); box-shadow: 0 0 22px rgba(107,255,107,.35); }
 .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
@@ -41,19 +39,20 @@ html, body {
 }
 .btn:hover { filter: brightness(1.15); }
 .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #1a2140; }
-.btn.big { background: linear-gradient(#4fd24f, #2d8f2d); box-shadow: 0 5px 0 #1b5c1b, 0 8px 14px rgba(0,0,0,.4); font-size: 24px; padding: 14px 40px; }
+.btn.big { background: linear-gradient(#4fd24f, #2d8f2d); box-shadow: 0 5px 0 #1b5c1b, 0 8px 14px rgba(0,0,0,.4); font-size: 22px; padding: 14px 30px; }
+.btn.big.mp { background: linear-gradient(#ffb43a, #d9780a); box-shadow: 0 5px 0 #8a4a05, 0 8px 14px rgba(0,0,0,.4); }
 .btn.discord { background: linear-gradient(#6b7bff, #4150d6); box-shadow: 0 5px 0 #28308c, 0 8px 14px rgba(0,0,0,.4); }
 .btn:disabled { filter: grayscale(.8) brightness(.7); cursor: not-allowed; }
 .coins { margin-top: 16px; font-weight: 700; color: #ffd23a; }
 footer { position: fixed; bottom: 8px; width: 100%; text-align: center; font-size: 14px; opacity: .55; pointer-events: none; }
 
 /* ---------- Settings (top right) ---------- */
-.settings { position: fixed; top: 14px; right: 14px; z-index: 12; }
+.settings { position: fixed; top: 14px; right: 14px; z-index: 12; display: flex; gap: 8px; }
 .gear {
   width: 52px; height: 52px; font-size: 26px; border-radius: 12px; cursor: pointer; color: #fff;
   background: rgba(20,28,60,.8); border: 2px solid rgba(255,255,255,.25); transition: transform .3s;
 }
-.gear:hover { transform: rotate(60deg); }
+#settingsBtn:hover { transform: rotate(60deg); }
 .dropdown {
   position: absolute; right: 0; top: 60px; list-style: none; min-width: 220px; overflow: hidden;
   background: rgba(14,20,46,.97); border: 2px solid rgba(255,255,255,.2); border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.5);
@@ -80,7 +79,7 @@ footer { position: fixed; bottom: 8px; width: 100%; text-align: center; font-siz
 .lang-grid, .social-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .social-grid .btn { text-align: center; font-size: 18px; padding: 12px 8px; }
 .help { line-height: 1.7; margin: 10px 0 18px; opacity: .9; }
-.hint { opacity: .7; margin-bottom: 10px; font-size: 16px; }
+.hint { opacity: .75; margin-bottom: 10px; font-size: 16px; }
 body.touch .desk { display: none; }
 body:not(.touch) .mob { display: none; }
 
@@ -100,18 +99,20 @@ body:not(.touch) .mob { display: none; }
 .preview p { opacity: .8; margin: 4px 0 12px; min-height: 40px; }
 @media (max-width: 760px) { .shop-body { grid-template-columns: 1fr; } }
 
-/* ---------- Inventory ---------- */
-.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; max-height: 40vh; overflow: auto; }
+/* ---------- Inventory / Furnace ---------- */
+.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; max-height: 36vh; overflow: auto; }
 .inv-item { background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.12); border-radius: 10px; padding: 8px 4px; text-align: center; cursor: pointer; }
 .inv-item:hover { background: rgba(107,255,107,.18); border-color: #6bff6b; }
 .inv-item .ico { font-size: 28px; height: 36px; display: flex; align-items: center; justify-content: center; }
 .inv-item .ico i { width: 30px; height: 30px; border-radius: 4px; display: block; box-shadow: inset -4px -4px 0 rgba(0,0,0,.25), inset 4px 4px 0 rgba(255,255,255,.25); }
 .inv-item b { display: block; font-size: 14px; line-height: 1.1; }
 .inv-item small { color: #ffd23a; font-weight: 700; }
-.craft-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.craft-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; max-height: 32vh; overflow: auto; }
 .craft { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.07); border-radius: 10px; padding: 8px 12px; }
 .craft .info { flex: 1; font-size: 15px; line-height: 1.2; }
 .craft .btn { font-size: 16px; padding: 8px 14px; }
+.cookbar { height: 12px; background: rgba(255,255,255,.12); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+#cookFill { height: 100%; width: 0; background: linear-gradient(90deg, #ff9a2a, #ffd23a); }
 
 /* ---------- HUD ---------- */
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
@@ -121,6 +122,8 @@ body:not(.touch) .mob { display: none; }
 #crosshair::after  { top: 10px; left: 0; height: 2px; width: 22px; }
 #info { position: absolute; top: 12px; left: 14px; max-width: 70vw; background: rgba(0,0,0,.45); padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 16px; }
 #coinsHud { position: absolute; top: 12px; right: 14px; background: rgba(0,0,0,.45); padding: 8px 14px; border-radius: 10px; font-weight: 700; color: #ffd23a; }
+#lobbyBox { position: absolute; top: 62px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.6); border: 2px solid #ffb43a; padding: 10px 22px; border-radius: 12px; font-weight: 700; font-size: 22px; text-align: center; white-space: nowrap; }
+#blind { position: absolute; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; text-align: center; }
 #bars { position: absolute; bottom: 82px; left: 50%; transform: translateX(-50%); display: flex; gap: 16px; font-size: 18px; letter-spacing: 1px; text-shadow: 0 2px 4px #000; white-space: nowrap; }
 #hotbar { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
 .slot { position: relative; width: 56px; height: 56px; background: rgba(0,0,0,.5); border: 3px solid rgba(255,255,255,.3); border-radius: 8px; display: flex; align-items: center; justify-content: center; pointer-events: auto; touch-action: none; }
@@ -160,17 +163,19 @@ body.touch #hotbar { gap: 4px; bottom: 8px; }
 body.touch #bars { bottom: 68px; font-size: 14px; }
 body.touch #itemName { bottom: 90px; }
 body.touch #info { font-size: 14px; padding: 6px 10px; max-width: 60vw; }
+body.touch #lobbyBox { font-size: 16px; top: 54px; }
 
 @media (max-width: 700px), (max-height: 520px) {
   .menu-card { padding: 60px 0 30px; }
   .btn { font-size: 17px; padding: 10px 18px; }
-  .btn.big { font-size: 20px; padding: 12px 28px; }
+  .btn.big { font-size: 19px; padding: 12px 20px; }
   .panel { padding: 14px 14px; }
   .panel h2 { font-size: 13px; }
   footer { display: none; }
-  .mode { padding: 8px 4px; }
-  .mode .ico { font-size: 24px; }
+  .modes { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .mode small { display: none; }
+  .mode b { font-size: 15px; }
+  .gear { width: 44px; height: 44px; font-size: 22px; }
   #joy { width: 112px; height: 112px; bottom: 70px; }
   .tb { width: 56px; height: 56px; font-size: 22px; }
   #bPlace { bottom: 70px; right: 14px; } #bBreak { bottom: 70px; right: 80px; }
