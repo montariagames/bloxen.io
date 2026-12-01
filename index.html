@@ -21,6 +21,7 @@
   <!-- ============ TITLE SCREEN ============ -->
   <div id="menu" class="screen">
     <div class="settings">
+      <button id="soundBtn" class="gear" title="Sound">🔊</button>
       <button id="settingsBtn" class="gear" title="Settings">⚙️</button>
       <ul id="settingsMenu" class="dropdown hidden">
         <li data-modal="news">📰 <span data-i18n="news">News</span></li>
@@ -33,7 +34,6 @@
     </div>
 
     <div class="menu-card">
-      <!-- ===== BLOXEN.IO LOGO ===== -->
       <h1 class="logo-wrap">
         <svg class="logo-svg" viewBox="0 0 470 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bloxen.io">
           <defs>
@@ -69,7 +69,8 @@
       <p class="choose" data-i18n="choose">Choose a game mode</p>
       <div id="modes" class="modes"></div>
       <div class="row">
-        <button id="playBtn" class="btn big">▶ <span data-i18n="play">Play</span></button>
+        <button id="playBtn" class="btn big">▶ <span data-i18n="single">Singleplayer</span></button>
+        <button id="mpBtn" class="btn big mp">🌐 <span data-i18n="multi">Multiplayer</span></button>
         <button id="skinsBtn" class="btn">🧍 <span data-i18n="skins">Skins</span></button>
       </div>
       <div class="row" style="margin-top:12px">
@@ -115,10 +116,21 @@
         <h2>🎒 <span data-i18n="inv">Inventory</span></h2>
         <button class="close" id="invClose">✕</button>
       </header>
-      <p class="hint">Tap / click an item to put it in your selected hotbar slot.</p>
+      <p class="hint">Tap / click an item to put it in your selected hotbar slot. Place a Furnace and right-click it to cook.</p>
       <div id="invGrid" class="inv-grid"></div>
+      <div id="sellRow" class="row" style="margin-top:10px"></div>
       <h3 class="sub" id="craftTitle">🔨 <span data-i18n="craft">Crafting</span></h3>
       <div id="craftList" class="craft-list"></div>
+    </div>
+  </div>
+
+  <!-- ============ FURNACE ============ -->
+  <div id="furnace" class="screen hidden">
+    <div class="panel wide">
+      <header><h2>🔥 <span data-i18n="furnace">Furnace</span></h2><button class="close" id="furnaceClose">✕</button></header>
+      <p id="furnaceInfo" class="hint"></p>
+      <div class="cookbar"><div id="cookFill"></div></div>
+      <div id="furnaceList" class="craft-list"></div>
     </div>
   </div>
 
@@ -126,12 +138,14 @@
   <div id="hud" class="hidden">
     <div id="crosshair"></div>
     <div id="info"></div>
+    <div id="lobbyBox" class="hidden"></div>
     <div id="coinsHud">🪙 <span id="hudCoins">0</span></div>
     <div id="bars"><span id="hearts"></span><span id="food"></span></div>
     <div id="hotbar"></div>
     <div id="itemName"></div>
     <div id="toast"></div>
     <div id="hurt"></div>
+    <div id="blind" class="hidden"></div>
   </div>
 
   <!-- ============ TOUCH CONTROLS ============ -->
@@ -155,12 +169,12 @@
       <header><h2>⏸ Paused</h2></header>
       <p class="help desk">
         <b>WASD</b> move • <b>Space</b> jump / swim up (double-tap = fly in Creative) • <b>Shift</b> sprint<br>
-        <b>C</b> fly down • <b>Left click</b> break / attack • <b>Right click</b> place / eat<br>
+        <b>C</b> fly down • <b>Hold left click</b> break / attack • <b>Right click</b> place / eat / use furnace<br>
         <b>1-9 / wheel</b> hotbar • <b>E</b> inventory &amp; crafting • <b>V</b> third person • <b>Esc</b> pause
       </p>
       <p class="help mob">
         Left stick = move (push far = sprint) • Drag the screen = look<br>
-        ⬆️ jump / swim • ⛏️ break / attack • 🧱 place / eat • 🎒 inventory • 👁️ camera
+        ⬆️ jump / swim • ⛏️ hold to break / attack • 🧱 place / eat / furnace • 🎒 inventory • 👁️ camera
       </p>
       <div class="row">
         <button id="resumeBtn" class="btn big" data-i18n="resume">Resume</button>
