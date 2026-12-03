@@ -16,12 +16,13 @@
 <body>
   <canvas id="game"></canvas>
   <div id="underwater"></div>
+  <div id="blind" class="hidden"><span>🙈 Close your eyes… the hiders are hiding!</span></div>
+  <div id="big"></div>
   <div id="lookpad" class="hidden"></div>
 
   <!-- ============ TITLE SCREEN ============ -->
   <div id="menu" class="screen">
     <div class="settings">
-      <button id="soundBtn" class="gear" title="Sound">🔊</button>
       <button id="settingsBtn" class="gear" title="Settings">⚙️</button>
       <ul id="settingsMenu" class="dropdown hidden">
         <li data-modal="news">📰 <span data-i18n="news">News</span></li>
@@ -30,6 +31,7 @@
         <li data-modal="contacts">✉️ <span data-i18n="contacts">Contacts</span></li>
         <li data-modal="socials">🔗 <span data-i18n="socials">Socials</span></li>
         <li data-modal="about">ℹ️ <span data-i18n="about">About Us</span></li>
+        <li id="muteLi"></li>
       </ul>
     </div>
 
@@ -69,11 +71,12 @@
       <p class="choose" data-i18n="choose">Choose a game mode</p>
       <div id="modes" class="modes"></div>
       <div class="row">
-        <button id="playBtn" class="btn big">▶ <span data-i18n="single">Singleplayer</span></button>
-        <button id="mpBtn" class="btn big mp">🌐 <span data-i18n="multi">Multiplayer</span></button>
-        <button id="skinsBtn" class="btn">🧍 <span data-i18n="skins">Skins</span></button>
+        <button id="soloBtn" class="btn big">▶ <span data-i18n="solo">Singleplayer</span></button>
+        <button id="multiBtn" class="btn big blue">🌐 <span data-i18n="multi">Multiplayer</span></button>
       </div>
-      <div class="row" style="margin-top:12px">
+      <p class="mpnote">Multiplayer: you wait in the starting area for 60 seconds before the match begins.</p>
+      <div class="row" style="margin-top:6px">
+        <button id="skinsBtn" class="btn">🧍 <span data-i18n="skins">Skins</span></button>
         <a id="discordBtn" class="btn discord" href="https://discord.gg/c4DssxKtH" target="_blank" rel="noopener">💬 <span data-i18n="discord">Join our Discord</span></a>
       </div>
       <div class="coins">🪙 <b id="coinCount">0</b> BloxenCoin</div>
@@ -118,19 +121,21 @@
       </header>
       <p class="hint">Tap / click an item to put it in your selected hotbar slot. Place a Furnace and right-click it to cook.</p>
       <div id="invGrid" class="inv-grid"></div>
-      <div id="sellRow" class="row" style="margin-top:10px"></div>
       <h3 class="sub" id="craftTitle">🔨 <span data-i18n="craft">Crafting</span></h3>
       <div id="craftList" class="craft-list"></div>
     </div>
   </div>
 
   <!-- ============ FURNACE ============ -->
-  <div id="furnace" class="screen hidden">
+  <div id="furn" class="screen hidden">
     <div class="panel wide">
-      <header><h2>🔥 <span data-i18n="furnace">Furnace</span></h2><button class="close" id="furnaceClose">✕</button></header>
-      <p id="furnaceInfo" class="hint"></p>
-      <div class="cookbar"><div id="cookFill"></div></div>
-      <div id="furnaceList" class="craft-list"></div>
+      <header>
+        <h2>🔥 <span data-i18n="furnace">Furnace</span></h2>
+        <button class="close" id="furnClose">✕</button>
+      </header>
+      <p class="hint" id="fuelInfo"></p>
+      <div id="cookBar"><i></i></div>
+      <div id="cookList" class="craft-list"></div>
     </div>
   </div>
 
@@ -138,14 +143,12 @@
   <div id="hud" class="hidden">
     <div id="crosshair"></div>
     <div id="info"></div>
-    <div id="lobbyBox" class="hidden"></div>
     <div id="coinsHud">🪙 <span id="hudCoins">0</span></div>
     <div id="bars"><span id="hearts"></span><span id="food"></span></div>
     <div id="hotbar"></div>
     <div id="itemName"></div>
     <div id="toast"></div>
     <div id="hurt"></div>
-    <div id="blind" class="hidden"></div>
   </div>
 
   <!-- ============ TOUCH CONTROLS ============ -->
@@ -169,12 +172,12 @@
       <header><h2>⏸ Paused</h2></header>
       <p class="help desk">
         <b>WASD</b> move • <b>Space</b> jump / swim up (double-tap = fly in Creative) • <b>Shift</b> sprint<br>
-        <b>C</b> fly down • <b>Hold left click</b> break / attack • <b>Right click</b> place / eat / use furnace<br>
+        <b>C</b> fly down • <b>Hold left click</b> mine / attack • <b>Right click</b> place / eat / use furnace<br>
         <b>1-9 / wheel</b> hotbar • <b>E</b> inventory &amp; crafting • <b>V</b> third person • <b>Esc</b> pause
       </p>
       <p class="help mob">
         Left stick = move (push far = sprint) • Drag the screen = look<br>
-        ⬆️ jump / swim • ⛏️ hold to break / attack • 🧱 place / eat / furnace • 🎒 inventory • 👁️ camera
+        ⬆️ jump / swim • ⛏️ hold to mine / attack • 🧱 place / eat / furnace • 🎒 inventory • 👁️ camera
       </p>
       <div class="row">
         <button id="resumeBtn" class="btn big" data-i18n="resume">Resume</button>
