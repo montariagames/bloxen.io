@@ -173,3 +173,34 @@ body.touch #info { font-size: 14px; padding: 6px 10px; max-width: 60vw; }
   #bPlace { bottom: 70px; right: 14px; } #bBreak { bottom: 70px; right: 80px; }
   #bJump { bottom: 134px; right: 46px; } #bFly { bottom: 134px; right: 112px; } #bDown { bottom: 200px; right: 112px; }
 }
+
+/* ---------- v0.4: usernames, ranks, chat, loading ---------- */
+input { user-select: text; -webkit-user-select: text; font-family: inherit; }
+.namebox { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 4px 0 2px; font-weight: 700; }
+.namebox input { background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.25); border-radius: 8px; color: #fff; font-size: 18px; padding: 8px 12px; width: 190px; outline: none; }
+.namebox input:focus { border-color: #6bff6b; }
+.nameErr { min-height: 20px; font-size: 14px; color: #ffb36b; margin-bottom: 4px; }
+.rk { display: inline-block; font-size: 12px; font-weight: 700; line-height: 1; padding: 3px 6px; border-radius: 5px; margin-right: 5px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); vertical-align: middle; }
+.rk.ver { background: #4aa6ff; border-radius: 50%; padding: 3px 5px; }
+#plist { position: absolute; top: 56px; right: 14px; background: rgba(0,0,0,.45); padding: 8px 12px; border-radius: 10px; font-size: 15px; line-height: 1.5; max-width: 52vw; }
+#plist .ph { opacity: .7; font-size: 13px; }
+#plist small { opacity: .6; }
+body.touch #plist { top: 112px; font-size: 13px; padding: 6px 8px; }
+#chatlog { position: absolute; top: 56px; left: 14px; width: min(420px, 46vw); font-size: 15px; line-height: 1.4; text-shadow: 0 1px 3px #000; display: flex; flex-direction: column; gap: 2px; }
+#chatlog .cm { background: rgba(0,0,0,.4); padding: 3px 8px; border-radius: 6px; word-break: break-word; transition: opacity .6s; }
+#chatlog .cm.old { opacity: 0; }
+#chatlog.open .cm.old { opacity: 1; }
+#chatlog .sys { color: #ffe27a; }
+body.touch #chatlog { top: 46px; font-size: 13px; }
+#chatbox { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(560px, 92vw); display: flex; gap: 8px; pointer-events: auto; }
+#chatbox input { flex: 1; background: rgba(0,0,0,.7); border: 2px solid rgba(255,255,255,.4); border-radius: 8px; color: #fff; font-size: 18px; padding: 10px 12px; outline: none; }
+#chatbox .btn { padding: 8px 16px; font-size: 17px; }
+#loading { z-index: 30; background: linear-gradient(#0b1020, #16224a) !important; backdrop-filter: none !important; }
+.ld-card { width: min(520px, 92vw); text-align: center; }
+#loadArt { width: 100%; aspect-ratio: 8 / 5; border-radius: 16px; overflow: hidden; border: 3px solid rgba(255,255,255,.25); box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+#loadArt svg { width: 100%; height: 100%; display: block; }
+#loadTitle { font-family: 'Press Start 2P', monospace; font-size: clamp(16px, 4vw, 24px); margin: 18px 0 8px; line-height: 1.4; }
+#loadTip { opacity: .85; min-height: 26px; margin-bottom: 14px; }
+#loadBar { height: 18px; background: rgba(255,255,255,.12); border-radius: 10px; overflow: hidden; border: 2px solid rgba(255,255,255,.2); }
+#loadBar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #4fd24f, #ffd23a); transition: width .1s linear; }
+.ld-card small { display: block; margin-top: 12px; opacity: .5; letter-spacing: 2px; }
