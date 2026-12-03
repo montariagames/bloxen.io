@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 /* =========================================================
-   BLOXEN.IO v0.3 — by Montaria Games
+   BLOXEN.IO v0.4 — by Montaria Games
    Optional online play: put your WebSocket server URL here
    (server.js from the first version still works).
    ========================================================= */
@@ -18,8 +18,28 @@ const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + '
 
 /* ---------------- Save data ---------------- */
 const SAVE_KEY = 'bloxen_save_v1';
-let save = Object.assign({ coins: 500, owned: ['rookie'], skin: 'rookie', lang: 'en', mute: false, name: 'Player' + Math.floor(Math.random() * 9000 + 1000) }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'));
+let save = Object.assign({ coins: 500, owned: ['rookie'], skin: 'rookie', lang: 'en', mute: false, key: '', name: 'Player' + Math.floor(Math.random() * 9000 + 1000) }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'));
 const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+
+/* ---------------- Usernames & ranks ---------------- */
+const RANKS = {
+  owner: { n: 'Owner', c: '#ff3b3b', i: '👑' }, developer: { n: 'Developer', c: '#38e1ff', i: '🛠️' }, admin: { n: 'Admin', c: '#ff9a3b', i: '🛡️' },
+  youtuber: { n: 'YouTuber', c: '#ff4d6d', i: '▶️' }, verified: { n: 'Verified', c: '#4aa6ff', i: '✔' }
+};
+const RANK_ORDER = ['owner', 'developer', 'admin', 'youtuber', 'verified'];
+const normName = n => String(n || '').trim().replace(/\s+/g, ' ').toLowerCase();
+const cleanName = n => String(n || '').trim().replace(/\s+/g, ' ').slice(0, 16);
+const validName = n => /^[A-Za-z0-9_ ]{3,16}$/.test(n);
+const isOwnerName = n => normName(n).startsWith('montaria games');
+// Offline / singleplayer ranks are cosmetic only. Online, the SERVER decides ranks (see server.js).
+const ranksForName = n => isOwnerName(n) ? ['owner', 'verified'] : [];
+let myRanks = ranksForName(save.name);
+const topRank = r => RANK_ORDER.find(k => r && r.includes(k));
+const rankColor = r => { const k = topRank(r); return k ? RANKS[k].c : '#ffffff'; };
+const rankText = r => { const k = topRank(r); return k ? RANKS[k].i + ' ' + RANKS[k].n + (k !== 'verified' && r.includes('verified') ? ' ✔' : '') : ''; };
+const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rankBadge = r => { const k = topRank(r); if (!k) return ''; return `<span class="rk" style="background:${RANKS[k].c}">${RANKS[k].i} ${RANKS[k].n}</span>` + (k !== 'verified' && r.includes('verified') ? '<span class="rk ver">✔</span>' : ''); };
+const nameHtml = (n, r) => `${rankBadge(r)}<b style="color:${rankColor(r)}">${esc(n)}</b>`;
 
 /* ---------------- Languages (missing keys fall back to English) ---------------- */
 const LANGS = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', pt: 'Português', ar: 'العربية' };
@@ -65,6 +85,7 @@ const PICK = rc(7, 6, 3, 16, '#8a5a2b', 'transform="rotate(25 8 8)"') + rc(1, 3,
 const SWORD = rc(8, 6, 3, 20, '#d8e0e8', 'transform="rotate(-20 9 8)"') + rc(5, 8, 9, 3, '#8a5a2b', 'transform="rotate(-20 9 8)"');
 const bedArt = (x, y, c) => rc(x, y, 30, 9, c) + rc(x, y - 4, 10, 6, '#fff') + rc(x, y + 9, 3, 4, '#5a3a1a') + rc(x + 27, y + 9, 3, 4, '#5a3a1a');
 const MODE_ART = {
+  lobby: `<rect width="160" height="100" fill="#7ec8ff"/>${rc(0, 70, 160, 30, '#5fae3b')}${rc(50, 56, 60, 18, '#8a8a90')}${rc(66, 40, 28, 18, '#3aa0e0')}${rc(74, 18, 12, 24, '#a4472f')}${person(30, 52, 1.2)}${person(128, 52, 1.2, { shirt: '#4cc46a', pants: '#2a5a3a' })}<text x="58" y="14" font-size="12" fill="#fff">START</text>`,
   survival: `<rect width="160" height="100" fill="#8fd0ff"/>${rc(0, 76, 160, 24, '#5fae3b')}${rc(0, 88, 160, 12, '#7a5233')}${rc(120, 48, 8, 30, '#6b4a2b')}${rc(104, 26, 40, 26, '#2f7d32')}${rc(112, 18, 24, 12, '#3f9a40')}${rc(20, 70, 10, 8, '#8a8a8f')}${person(58, 48, 1.4, { extra: PICK })}`,
   peaceful: `<rect width="160" height="100" fill="#a8e0ff"/><circle cx="134" cy="20" r="12" fill="#ffe14d"/>${rc(16, 14, 34, 9, '#fff')}${rc(24, 8, 18, 8, '#fff')}${rc(0, 76, 160, 24, '#6fc84a')}${rc(98, 58, 28, 15, '#f4f4f4')}${rc(122, 52, 12, 12, '#f4f4f4')}${rc(102, 60, 8, 6, '#222')}${rc(100, 73, 4, 8, '#ddd')}${rc(120, 73, 4, 8, '#ddd')}${rc(60, 80, 3, 6, '#3f8a2a')}${rc(58, 77, 7, 4, '#ff5a8a')}${rc(80, 82, 3, 6, '#3f8a2a')}${rc(78, 79, 7, 4, '#ffd23a')}${person(36, 50, 1.4, { extra: rc(8, 8, 2, 9, '#3f8a2a') + rc(6, 4, 6, 5, '#ff5a8a') })}`,
   creative: `<rect width="160" height="100" fill="#1b2f6b"/>${rc(0, 84, 160, 16, '#274a9a')}<g stroke="#4fc3ff" stroke-width="2.5" fill="rgba(79,195,255,.2)" stroke-dasharray="5 3"><polygon points="84,62 108,42 132,62"/><rect x="88" y="62" width="40" height="24"/><rect x="104" y="72" width="8" height="14" fill="none"/></g><path d="M108 4c-7 0-12 5-12 11 0 8 12 20 12 20s12-12 12-20c0-6-5-11-12-11z" fill="#2fa8ff" stroke="#fff" stroke-width="1.5"/><circle cx="108" cy="15" r="4" fill="#fff"/><line x1="58" y1="50" x2="82" y2="54" stroke="#9fe0ff" stroke-width="2" stroke-dasharray="4 3"/>${person(30, 52, 1.4, { point: -12 })}${person(146, 64, 1, { shirt: '#4cc46a', pants: '#2a5a3a', hair: '#222' })}`,
@@ -792,12 +813,14 @@ function animateLimbs(L, walk, speed, zombie) {
   L.legL.rotation.x = sw; L.legR.rotation.x = -sw;
   if (zombie) L.armL.rotation.x = L.armR.rotation.x = -1.4 + Math.sin(walk * .5) * .1; else { L.armL.rotation.x = -sw; L.armR.rotation.x = sw; }
 }
-function label(text) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
-  const g = c.getContext('2d'); g.font = 'bold 32px sans-serif'; g.textAlign = 'center';
-  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 8, 256, 48); g.fillStyle = '#fff'; g.fillText(text, 128, 45);
+function label(text, ranks) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 96;
+  const g = c.getContext('2d'); g.textAlign = 'center'; const tag = rankText(ranks);
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 6, 512, 84);
+  if (tag) { g.font = 'bold 28px sans-serif'; g.fillStyle = rankColor(ranks); g.fillText(tag, 256, 40); }
+  g.font = 'bold 38px sans-serif'; g.fillStyle = '#fff'; g.fillText(text, 256, tag ? 80 : 62);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
-  s.scale.set(1.6, .4, 1); s.position.y = 2.4; return s;
+  s.scale.set(2.4, .45, 1); s.position.y = 2.5; return s;
 }
 
 /* ---------------- Animal & fish models ---------------- */
@@ -932,6 +955,11 @@ function refreshHud() {
   if (m === 'hideseek') { const S = G.hs; txt += ` • You: ${S.role === 'hider' ? '🙈 Hider' : '🔦 Seeker'} • ${S.phase === 'hide' ? 'Hiding' : 'Seeking'} ${Math.max(0, Math.ceil(S.t))}s • Found ${S.found}/${S.total}`; }
   if (MP.ws && MP.ws.readyState === 1) txt += ` • Online: ${MP.others.size + 1}`;
   $('#info').textContent = txt;
+  const pl = $('#plist');
+  if (MP.ws && MP.ws.readyState === 1) {
+    pl.innerHTML = '<div class="ph">👥 Players</div>' + [nameHtml(save.name, myRanks) + ' <small>(you)</small>', ...[...MP.others.values()].slice(0, 11).map(o => nameHtml(o.name, o.ranks))].map(x => `<div>${x}</div>`).join('');
+    pl.classList.remove('hidden');
+  } else pl.classList.add('hidden');
   $('#hearts').textContent = noDmg() ? '' : Array.from({ length: 10 }, (_, i) => i < Math.ceil(P.hp / 2) ? '❤️' : '🖤').join('');
   $('#food').textContent = m === 'survival' ? Array.from({ length: 10 }, (_, i) => i < Math.ceil(P.food / 2) ? '🍗' : '🦴').join('') : '';
   $('#hudCoins').textContent = save.coins + G.earned;
@@ -970,7 +998,7 @@ function renderInv() {
     Object.entries(r.need).forEach(([k, v]) => takeItem(normKey(k), v)); giveItem(r.out, r.n); sfx('pop'); renderInv();
   });
 }
-function closeAllPanels() { G.invOpen = false; G.furnOpen = false; hide('#inv'); hide('#furn'); cook = null; }
+function closeAllPanels() { G.invOpen = false; G.furnOpen = false; G.chatOpen = false; hide('#inv'); hide('#furn'); hide('#chatbox'); cook = null; }
 function toggleInv(on) {
   if (G.state !== 'playing') return;
   const open = on === undefined ? !G.invOpen : on; if (open === G.invOpen) return;
@@ -1407,23 +1435,30 @@ function modeLogic(dt) {
 const MP = { ws: null, id: null, others: new Map(), sendCd: 0 };
 function mpAdd(m) {
   if (MP.others.has(m.id)) return;
-  const g = buildCharacter(getSkin(m.skin)); g.add(label(m.name || 'Player')); scene.add(g);
-  MP.others.set(m.id, { group: g, target: new V3(), yaw: 0, walk: 0 });
+  const g = buildCharacter(getSkin(m.skin)), lbl = label(m.name || 'Player', m.ranks); g.add(lbl); scene.add(g);
+  MP.others.set(m.id, { group: g, lbl, target: new V3(), yaw: 0, walk: 0, name: m.name || 'Player', ranks: m.ranks || [] });
 }
+function mpSetRanks(o, ranks) { o.ranks = ranks || []; o.group.remove(o.lbl); o.lbl = label(o.name, o.ranks); o.group.add(o.lbl); }
 function mpClear() { MP.others.forEach(o => scene.remove(o.group)); MP.others.clear(); }
 function mpConnect(room) {
   if (!MULTIPLAYER_URL || !G.multi) return;
   try {
     const ws = MP.ws = new WebSocket(`${MULTIPLAYER_URL}?mode=${encodeURIComponent(room)}`);
-    ws.onopen = () => ws.send(JSON.stringify({ t: 'join', name: save.name, skin: save.skin }));
+    ws.onopen = () => ws.send(JSON.stringify({ t: 'join', name: save.name, skin: save.skin, key: save.key || '' }));
     ws.onmessage = ev => {
-      const m = JSON.parse(ev.data);
-      if (m.t === 'hello') MP.id = m.id; else if (m.t === 'join') mpAdd(m);
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.t === 'hello') MP.id = m.id;
+      else if (m.t === 'you') { myRanks = m.ranks || []; if (G.lobby && typeof m.left === 'number') G.lobby.t = m.left; if (myRanks.length) chatSys('You joined as ' + rankText(myRanks) + '.'); }
+      else if (m.t === 'denied') { chatSys('⛔ ' + m.reason); toast('⛔ ' + m.reason, 6000); myRanks = ranksForName(save.name); try { ws.close(); } catch (e) {} }
+      else if (m.t === 'join') { mpAdd(m); chatSys(`${m.name} joined.`); }
       else if (m.t === 'p') { const o = MP.others.get(m.id); if (o) { if (!o.group.position.lengthSq()) o.group.position.set(m.x, m.y, m.z); o.target.set(m.x, m.y, m.z); o.yaw = m.yaw; } }
       else if (m.t === 'b') setBlock(m.x, m.y, m.z, m.id, true);
-      else if (m.t === 'leave') { const o = MP.others.get(m.id); if (o) { scene.remove(o.group); MP.others.delete(m.id); } }
+      else if (m.t === 'rank') { if (m.id === MP.id) myRanks = m.ranks || []; else { const o = MP.others.get(m.id); if (o) mpSetRanks(o, m.ranks); } }
+      else if (m.t === 'chat') chatAdd(`${nameHtml(m.name, m.ranks)}: ${esc(m.text)}`);
+      else if (m.t === 'sys') chatSys(m.text);
+      else if (m.t === 'leave') { const o = MP.others.get(m.id); if (o) { chatSys(`${o.name} left.`); scene.remove(o.group); MP.others.delete(m.id); } }
     };
-    ws.onclose = () => mpClear();
+    ws.onclose = () => { mpClear(); if (MP.ws === ws) MP.ws = null; };
   } catch (e) { console.warn('Multiplayer unavailable', e); }
 }
 function mpTick(dt) {
@@ -1434,6 +1469,33 @@ function mpTick(dt) {
   });
 }
 
+/* ---------------- Chat ---------------- */
+const chatLog = $('#chatlog');
+function chatAdd(html) {
+  const d = document.createElement('div'); d.className = 'cm'; d.innerHTML = html; chatLog.appendChild(d);
+  while (chatLog.children.length > 8) chatLog.firstChild.remove();
+  setTimeout(() => d.classList.add('old'), 9000);
+}
+const chatSys = t => chatAdd(`<i class="sys">${esc(t)}</i>`);
+function openChat() {
+  if (G.state !== 'playing' || G.chatOpen || G.invOpen || G.furnOpen) return;
+  G.chatOpen = true; G.paused = true; mouse.left = mouse.right = false; if (!IS_TOUCH) document.exitPointerLock();
+  show('#chatbox'); chatLog.classList.add('open'); $('#chatInput').focus();
+}
+function closeChat(send) {
+  if (!G.chatOpen) return;
+  const v = $('#chatInput').value.trim(); $('#chatInput').value = ''; $('#chatInput').blur();
+  hide('#chatbox'); chatLog.classList.remove('open'); G.chatOpen = false; G.paused = false; if (!IS_TOUCH) canvas.requestPointerLock();
+  if (send && v) sendChat(v);
+}
+function sendChat(v) {
+  if (MP.ws && MP.ws.readyState === 1) { MP.ws.send(JSON.stringify({ t: 'chat', text: v })); if (v[0] !== '/') chatAdd(`${nameHtml(save.name, myRanks)}: ${esc(v)}`); }
+  else if (v[0] === '/') chatSys('Commands only work online (Multiplayer with a server set in MULTIPLAYER_URL).');
+  else chatAdd(`${nameHtml(save.name, myRanks)}: ${esc(v)}`);
+}
+$('#chatSend').onclick = () => closeChat(true);
+$('#bChat').addEventListener('pointerdown', e => { e.preventDefault(); if (G.chatOpen) closeChat(false); else openChat(); });
+
 /* ---------------- Start / quit ---------------- */
 const INF_MAPS = { train: '🚆 Train Station', town: '🏚️ Ghost Town', yard: '📦 Cargo Yard' };
 function loadMenuWorld() {
@@ -1443,8 +1505,8 @@ function loadMenuWorld() {
   setDaylight(1); applyFog();
 }
 function enterLobby(m) { G.next = m; startGame('lobby', true); }
-function startGame(m, multi) {
-  clearEnts(); resetWorld(); closeAllPanels();
+function startGameNow(m, multi) {
+  clearEnts(); resetWorld(); closeAllPanels(); $('#chatlog').innerHTML = '';
   G.mode = m; G.multi = !!multi; G.fixed = !['survival', 'peaceful', 'creative'].includes(m);
   G.build = !['parkour', 'lobby', 'hideseek'].includes(m); G.tools = ['survival', 'peaceful', 'oneblock'].includes(m);
   Object.assign(G, { state: 'playing', paused: false, invOpen: false, furnOpen: false, time: 0, slot: 0, third: false, earned: 0, kills: 0, blueBed: true, redBed: true, respawn: [], spawnCd: 0, spawnT: 0, timer: 120, infTick: 6, won: false, label: '', under: false, unT: 2, skyA: 1.2, mine: null, fuel: 0, freeze: false, dayFixed: 1, hs: null, ob: null, pk: null, lobby: null, D: null, mapName: '', amb: 3 });
@@ -1456,7 +1518,7 @@ function startGame(m, multi) {
   else if (m === 'skywars' || m === 'bedwars' || m === 'infection') { G.finite = true;[7, 3, 2, 8, 6, 10, 11, 12, 4].forEach((b, i) => { G.inv[b] = 64; G.hot[i] = b; }); }
   else G.finite = true;
   if (G.fixed) {
-    const name = m === 'infection' ? (G.infMap = ['train', 'town', 'yard'][Math.floor(Math.random() * 3)]) : m;
+    const name = m === 'infection' ? (G.infMap = ['train', 'town', 'yard'][G.multi ? Math.floor(Date.now() / 300000) % 3 : Math.floor(Math.random() * 3)]) : m;
     if (m === 'infection') G.mapName = INF_MAPS[name];
     const D = G.D = generateFixed(name); processDirty(0, 0, 9999);
     G.spawn.set(D.spawn[0], D.spawn[1], D.spawn[2]); P.yaw = D.yaw || 0;
@@ -1490,6 +1552,38 @@ function startGame(m, multi) {
   mpConnect(m === 'lobby' ? 'lobby-' + G.next : m);
   const mi = modeInfo(m); toast(m === 'lobby' ? '🏠 Starting area — the match begins when the timer ends' : m === 'infection' ? `${mi.icon} ${mi.name} — ${G.mapName}` : `${mi.icon} ${mi.name}`, 2600);
 }
+
+/* ---------------- Loading screen (one per game mode) ---------------- */
+const LOAD_TIPS = {
+  survival: ['Craft a Furnace from 8 stone to cook raw meat.', 'Zombies come out at night — build a shelter!', 'Better pickaxes mine rarer ores.'],
+  peaceful: ['No monsters here — relax and build.', 'Right-click animals… with your sword, not your hand!', 'Jungles hide lots of apples and mangoes.'],
+  creative: ['Double-tap Space to fly.', 'Every block is unlimited here.', 'Build something amazing for your friends.'],
+  infection: ['Keep moving — the horde never sleeps.', 'Each match picks a different map.', 'Block doorways with bricks to slow zombies.'],
+  skywars: ['Bridge carefully — the void is endless.', 'Loot the middle island first.', 'Knock opponents off the edge!'],
+  bedwars: ['Protect your bed — you cannot respawn without it.', 'Break the blue bed to win.', 'Wool and bricks make strong defences.'],
+  hideseek: ['Hiders get 20 seconds to find a spot.', 'Seekers: check inside the houses.', 'Hedges and crates make great cover.'],
+  parkour: ['14 stages — each one is harder than the last.', 'Hold Shift to sprint-jump long gaps.', 'You respawn at your last checkpoint.'],
+  oneblock: ['Break the block — it regenerates forever.', 'Phases change every 40 blocks.', 'Reach 200 blocks to win.'],
+  lobby: ['Waiting for other players to join…', 'Press Enter or T to chat.', 'The match starts when the timer reaches zero.']
+};
+let loadingRaf = 0, loadingOn = false;
+function startGame(m, multi) {
+  if (loadingOn) return; loadingOn = true;
+  if (G.state === 'playing') G.paused = true;
+  const mi = m === 'lobby' ? { icon: '🏠', name: 'Starting Area' } : modeInfo(m), tips = LOAD_TIPS[m] || LOAD_TIPS.survival;
+  $('#loadArt').innerHTML = `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">${MODE_ART[m] || MODE_ART.lobby}</svg>`;
+  $('#loadTitle').textContent = `${mi.icon} ${mi.name}`; $('#loadTip').textContent = '💡 ' + tips[Math.floor(Math.random() * tips.length)];
+  const bar = $('#loadBar i'); bar.style.width = '0%'; show('#loading');
+  const t0 = performance.now(), MIN = 2200;
+  const tick = () => { bar.style.width = Math.min(95, (performance.now() - t0) / MIN * 100) + '%'; if (loadingOn) loadingRaf = requestAnimationFrame(tick); };
+  loadingRaf = requestAnimationFrame(tick);
+  setTimeout(() => {
+    try { startGameNow(m, multi); }
+    catch (err) { console.error(err); loadingOn = false; cancelAnimationFrame(loadingRaf); hide('#loading'); quitToMenu(); return; }
+    G.paused = true;
+    setTimeout(() => { bar.style.width = '100%'; setTimeout(() => { loadingOn = false; cancelAnimationFrame(loadingRaf); hide('#loading'); G.paused = false; }, 250); }, Math.max(0, MIN - (performance.now() - t0)));
+  }, 90);
+}
 function clearEnts() {
   ents.forEach(e => scene.remove(e.group)); ents.length = 0;
   corpses.forEach(c => scene.remove(c.g)); corpses.length = 0; parts.forEach(p => scene.remove(p.m)); parts.length = 0;
@@ -1508,12 +1602,14 @@ function pauseGame() { if (G.state !== 'playing' || G.paused) return; G.paused =
 
 /* ---------------- Keyboard / mouse input ---------------- */
 addEventListener('keydown', e => {
+  if (G.chatOpen) { if (e.code === 'Enter') { e.preventDefault(); closeChat(true); } else if (e.code === 'Escape') closeChat(false); return; }
   keys[e.code] = true;
   if (G.state !== 'playing') return;
   if (e.code === 'KeyE' && !e.repeat) { if (G.furnOpen) closeFurnace(); else toggleInv(); return; }
   if (e.code === 'Escape' && G.furnOpen) { closeFurnace(); return; }
   if (e.code === 'Escape' && G.invOpen) { toggleInv(false); return; }
   if (G.paused) return;
+  if (e.code === 'Enter' || e.code === 'KeyT') { e.preventDefault(); openChat(); return; }
   if (e.code === 'Space' || e.code === 'Tab') e.preventDefault();
   if (e.code === 'Space' && !e.repeat) { const n = performance.now(); if (n - lastSpace < 300) toggleFly(); lastSpace = n; }
   if (e.code === 'KeyV') G.third = !G.third;
@@ -1535,7 +1631,7 @@ addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('wheel', e => { if (G.state !== 'playing' || G.paused) return; G.slot = (G.slot + (e.deltaY > 0 ? 1 : 8)) % 9; refreshHotbar(); flashItem(); }, { passive: true });
 document.addEventListener('pointerlockchange', () => {
   G.locked = document.pointerLockElement === canvas;
-  if (!G.locked && G.state === 'playing' && !G.invOpen && !G.furnOpen && !IS_TOUCH) { G.paused = true; mouse.left = mouse.right = false; show('#pause'); }
+  if (!G.locked && G.state === 'playing' && !G.invOpen && !G.furnOpen && !G.chatOpen && !loadingOn && !IS_TOUCH) { G.paused = true; mouse.left = mouse.right = false; show('#pause'); }
 });
 $('#resumeBtn').onclick = () => { hide('#pause'); G.paused = false; if (!IS_TOUCH) canvas.requestPointerLock(); };
 $('#quitBtn').onclick = quitToMenu;
@@ -1578,8 +1674,21 @@ lp.addEventListener('pointerup', endLook); lp.addEventListener('pointercancel', 
 $('#modes').innerHTML = MODES.map(m => `<button class="mode" data-m="${m.id}"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">${MODE_ART[m.id]}</svg><b>${m.icon} ${m.name}</b><small>${m.desc}</small></button>`).join('');
 function selectMode(id) { G.selMode = id; $$('.mode').forEach(b => b.classList.toggle('sel', b.dataset.m === id)); }
 $$('.mode').forEach(b => b.onclick = () => selectMode(b.dataset.m)); selectMode('survival');
-$('#soloBtn').onclick = () => { audio(); startGame(G.selMode, false); };
-$('#multiBtn').onclick = () => { audio(); enterLobby(G.selMode); };
+const nameIn = $('#nameInput'), keyIn = $('#keyInput');
+nameIn.value = save.name; keyIn.value = save.key || '';
+function previewName() {
+  const n = cleanName(nameIn.value), ok = validName(n);
+  $('#rankPrev').innerHTML = ok ? rankBadge(ranksForName(n)) : '';
+  $('#nameErr').textContent = !ok ? 'Username: 3–16 letters, numbers, spaces or _' : isOwnerName(n) ? 'Reserved name: online, the server needs the owner key (enter it in the key box).' : '';
+}
+nameIn.addEventListener('input', previewName); previewName();
+function commitName() {
+  const n = cleanName(nameIn.value);
+  if (!validName(n)) { previewName(); nameIn.focus(); return false; }
+  save.name = n; save.key = keyIn.value.trim(); persist(); myRanks = ranksForName(n); return true;
+}
+$('#soloBtn').onclick = () => { if (!commitName()) return; audio(); if (!IS_TOUCH) canvas.requestPointerLock(); startGame(G.selMode, false); };
+$('#multiBtn').onclick = () => { if (!commitName()) return; audio(); if (!IS_TOUCH) canvas.requestPointerLock(); enterLobby(G.selMode); };
 
 $('#settingsBtn').onclick = e => { e.stopPropagation(); $('#settingsMenu').classList.toggle('hidden'); };
 addEventListener('click', () => $('#settingsMenu').classList.add('hidden'));
@@ -1594,6 +1703,7 @@ function openModal(key) {
   const body = $('#modalBody');
   if (key === 'news') {
     body.innerHTML = `
+      <div class="news-item"><b>👤 Usernames, ranks &amp; chat</b><br><small>Dec 3, 2026</small><p>Pick a username, see other players in your game mode, and chat with Enter or T. Ranks: Owner, Developer, Admin, YouTuber and Verified.</p></div>
       <div class="news-item"><b>🎮 3 new game modes!</b><br><small>Dec 2, 2026</small><p>Hide &amp; Seek, Parkour (14 stages, each harder) and One Block are live. Infection now has 3 maps: Train Station, Ghost Town and Cargo Yard.</p></div>
       <div class="news-item"><b>🏠 Multiplayer starting area</b><br><small>Dec 2, 2026</small><p>Pick Multiplayer and you wait in a lobby for 60 seconds while other players join.</p></div>
       <div class="news-item"><b>🔥 Furnace, ores &amp; jungles</b><br><small>Dec 2, 2026</small><p>Mine coal, iron, gold and diamonds, smelt them and cook your meat in a furnace, craft pickaxes, and explore the new Jungle biome.</p></div>
@@ -1604,8 +1714,8 @@ function openModal(key) {
     body.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { save.lang = b.dataset.l; persist(); applyLang(); openModal('languages'); });
   } else if (key === 'privacy') {
     body.innerHTML = `<p><i>Template only — replace with a real policy reviewed for your region (GDPR, COPPA, etc.).</i></p>
-      <h4>1. What we store</h4><p>Bloxen.io saves your coins, owned skins, language, sound setting and player name in your browser (localStorage). This stays on your device.</p>
-      <h4>2. Online play</h4><p>If you join an online server, your player name, chosen skin, position and block edits are sent to that server so others can see you.</p>
+      <h4>1. What we store</h4><p>Bloxen.io saves your coins, owned skins, language, sound setting, username and rank key in your browser (localStorage). This stays on your device.</p>
+      <h4>2. Online play</h4><p>If you join an online server, your username, rank key, chosen skin, position, block edits and chat messages are sent to that server so others can see you.</p>
       <h4>3. Third parties</h4><p>The game loads fonts and the 3D library from public CDNs. We do not sell personal data.</p>
       <h4>4. Contact</h4><p>Questions? See the Contacts page. — Montaria Games</p>`;
   } else if (key === 'contacts') {
@@ -1620,7 +1730,7 @@ function openModal(key) {
   } else if (key === 'about') {
     body.innerHTML = `<h4>Bloxen.io</h4><p>A 3D block-building multiplayer game with nine game modes: Survival, Peaceful, Creative, Infection, Skywars, Bedwars, Hide &amp; Seek, Parkour and One Block, set in endless worlds full of biomes, ores, animals and food.</p>
       <h4>Montaria Games</h4><p>Bloxen.io is developed and published by <b>Montaria Games</b>, an independent studio that makes fast, fun browser games.</p>
-      <h4>Version</h4><p>v0.3 — © 2026 Montaria Games. All rights reserved.</p>`;
+      <h4>Version</h4><p>v0.4 — © 2026 Montaria Games. All rights reserved.</p>`;
   }
   show('#modal');
 }
