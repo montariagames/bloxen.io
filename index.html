@@ -16,6 +16,15 @@
 <body>
   <canvas id="game"></canvas>
   <div id="underwater"></div>
+  <div id="loading" class="screen hidden">
+    <div class="ld-card">
+      <div id="loadArt"></div>
+      <h2 id="loadTitle"></h2>
+      <p id="loadTip"></p>
+      <div id="loadBar"><i></i></div>
+      <small>Montaria Games • Bloxen.io</small>
+    </div>
+  </div>
   <div id="blind" class="hidden"><span>🙈 Close your eyes… the hiders are hiding!</span></div>
   <div id="big"></div>
   <div id="lookpad" class="hidden"></div>
@@ -68,6 +77,13 @@
         </svg>
       </h1>
       <p class="studio">by Montaria Games</p>
+      <div class="namebox">
+        <label for="nameInput">👤 Username</label>
+        <input id="nameInput" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your username">
+        <span id="rankPrev"></span>
+        <input id="keyInput" type="password" maxlength="40" autocomplete="off" placeholder="Rank key (optional)">
+      </div>
+      <p id="nameErr" class="nameErr"></p>
       <p class="choose" data-i18n="choose">Choose a game mode</p>
       <div id="modes" class="modes"></div>
       <div class="row">
@@ -143,6 +159,9 @@
   <div id="hud" class="hidden">
     <div id="crosshair"></div>
     <div id="info"></div>
+    <div id="plist" class="hidden"></div>
+    <div id="chatlog"></div>
+    <div id="chatbox" class="hidden"><input id="chatInput" maxlength="120" autocomplete="off" placeholder="Type a message…"><button id="chatSend" class="btn">Send</button></div>
     <div id="coinsHud">🪙 <span id="hudCoins">0</span></div>
     <div id="bars"><span id="hearts"></span><span id="food"></span></div>
     <div id="hotbar"></div>
@@ -160,6 +179,7 @@
     <button class="tb hidden" id="bFly">🕊️</button>
     <button class="tb hidden" id="bDown">⬇️</button>
     <div id="ttop">
+      <button class="tb sm" id="bChat">💬</button>
       <button class="tb sm" id="bInv">🎒</button>
       <button class="tb sm" id="bView">👁️</button>
       <button class="tb sm" id="bPause">⏸</button>
@@ -173,11 +193,11 @@
       <p class="help desk">
         <b>WASD</b> move • <b>Space</b> jump / swim up (double-tap = fly in Creative) • <b>Shift</b> sprint<br>
         <b>C</b> fly down • <b>Hold left click</b> mine / attack • <b>Right click</b> place / eat / use furnace<br>
-        <b>1-9 / wheel</b> hotbar • <b>E</b> inventory &amp; crafting • <b>V</b> third person • <b>Esc</b> pause
+        <b>1-9 / wheel</b> hotbar • <b>E</b> inventory &amp; crafting • <b>Enter / T</b> chat • <b>V</b> third person • <b>Esc</b> pause
       </p>
       <p class="help mob">
         Left stick = move (push far = sprint) • Drag the screen = look<br>
-        ⬆️ jump / swim • ⛏️ hold to mine / attack • 🧱 place / eat / furnace • 🎒 inventory • 👁️ camera
+        ⬆️ jump / swim • ⛏️ hold to mine / attack • 🧱 place / eat / furnace • 🎒 inventory • 💬 chat • 👁️ camera
       </p>
       <div class="row">
         <button id="resumeBtn" class="btn big" data-i18n="resume">Resume</button>
